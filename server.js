@@ -23,28 +23,28 @@ app.listen(4167, () => {
 });
 
 app.get('/books', (req, res) => {
-  res.json(books);
+  res.send(books);
 });
 
 app.get('/books/:id', (req, res) => {
   const book = books.find((book) => book.id === req.params.id);
-  res.json(book);
+  res.send(book);
 });
 
 app.get('/reviews', (req, res) => {
-  res.json(reviews);
+  res.send(reviews);
 });
 
 app.get('/reviews/:id', (req, res) => {
   const review = reviews.find((review) => review.id === req.params.id);
-  res.json(review);
+  res.send(review);
 });
 
 app.get('/authors', (req, res) => {
-  res.json(authors);
+  res.send(authors);
 });
 
 app.get('/authors/:id', (req, res) => {
   const author = authors.find((author) => author.id === req.params.id);
-  res.json(author);
+  res.send(author);
 });
