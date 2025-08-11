@@ -16,7 +16,7 @@ connectToMongoDB();
 
 const showsSchema = new mongoose.Schema({
   title: String,
-  director: String,
+  creator: String,
   premiere_year: Number,
   end_year: Number,
   seasons: Number,
