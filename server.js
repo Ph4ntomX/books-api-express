@@ -1,50 +1,57 @@
-const express = require('express');
+const express = require("express");
+const mongoose = require("mongoose");
+
 const app = express();
 
-let books = [
-  { id: 'b1', title: 'Book One', description: 'Description of book one', authorId: 'a1' },
-  { id: 'b2', title: 'Book Two', description: 'Description of book two', authorId: 'a2' },
-];
+async function connectToMongoDB() {
+  try {
+    await mongoose.connect("mongodb://localhost:27017/netflix");
+    console.log("MongoDB is Connected");
+  } catch (error) {
+    console.log(error);
+  }
+}
 
-let reviews = [
-  { id: 'r1', text: 'Amazing book!', bookId: 'b1' },
-  { id: 'r2', text: 'Decent read.', bookId: 'b2' },
-];
+connectToMongoDB();
 
-let authors = [
-  { id: 'a1', name: 'Author One', bio: 'Bio of Author One' },
-  { id: 'a2', name: 'Author Two', bio: 'Bio of Author Two' },
-];
-
-// Your routing and controller code goes here
-
-app.listen(4167, () => {
-  console.log('Bookstore app is running on port 4167');
+const showsSchema = new mongoose.Schema({
+  title: String,
+  director: String,
+  premiere_year: Number,
+  end_year: Number,
+  seasons: Number,
+  genre: String,
+  rating: Number,
 });
 
-app.get('/books', (req, res) => {
-  res.send(books);
+const Show = mongoose.model("Show", showsSchema);
+
+app.get("/shows", async (req, res) => {
+    const genre = req.query.genre;
+    const rating = req.query.rating;
+    const premiere_year = req.query.premiere_year;
+
+    let filter = {};
+    if (genre) {
+        filter.genre = genre;
+    }
+    if (rating) {
+        filter.rating = { $gt: rating };
+    }
+    if (premiere_year) {
+        filter.premiere_year = { $gt: premiere_year };
+    }
+
+    const shows = await Show.find(filter);
+    res.send(shows);
 });
 
-app.get('/books/:id', (req, res) => {
-  const book = books.find((book) => book.id === req.params.id);
-  res.send(book);
+app.get("/shows/:id", async (req, res) => {
+    const id = req.params.id;
+    const show = await Show.findById(id);
+    res.send(show);
 });
 
-app.get('/reviews', (req, res) => {
-  res.send(reviews);
-});
-
-app.get('/reviews/:id', (req, res) => {
-  const review = reviews.find((review) => review.id === req.params.id);
-  res.send(review);
-});
-
-app.get('/authors', (req, res) => {
-  res.send(authors);
-});
-
-app.get('/authors/:id', (req, res) => {
-  const author = authors.find((author) => author.id === req.params.id);
-  res.send(author);
+app.listen(5123, () => {
+    console.log("server is running at http://localhost:5123");
 });
